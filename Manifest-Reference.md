@@ -16,7 +16,7 @@ instructions: |                # Optional. Instructions for AI assistants
   Start with tool A, then use tool B for details.
 secrets:                       # Optional. Secret declarations
   - ...
-tools:                         # Required. At least one tool
+tools:                         # Optional. Tool definitions
   - ...
 resources:                     # Optional. Static resources
   - ...
@@ -34,7 +34,7 @@ prompts:                       # Optional. Prompt templates
 | `description` | string | No | Free text, supports multi-line |
 | `instructions` | string | No | Guidance for AI on how to use the tools |
 | `secrets` | array | No | Secret declarations with scopes |
-| `tools` | array | Yes | Minimum 1 tool |
+| `tools` | array | No | Tool definitions. At least one of tools, resources, or prompts must be defined |
 | `resources` | array | No | Static resources |
 | `prompts` | array | No | Prompt templates |
 

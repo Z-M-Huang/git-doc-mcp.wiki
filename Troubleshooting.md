@@ -10,13 +10,13 @@ The manifest doesn't match the expected schema. Common causes:
 
 **Missing required fields:**
 ```yaml
-# ERROR: Missing 'tools' (at least one required)
+# ERROR: Manifest must define at least one tool, resource, or prompt
 schemaVersion: "1.0"
 name: my-mcp
 version: 1.0.0
-# No tools defined!
+# No tools, resources, or prompts defined!
 
-# FIX: Add at least one tool
+# FIX: Add at least one tool, resource, or prompt
 tools:
   - name: my-tool
     description: Does something useful
