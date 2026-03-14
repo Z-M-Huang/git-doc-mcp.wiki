@@ -110,7 +110,9 @@ git-doc-mcp --manifest ./manifest.yml --memory-limit 67108864
 
 ### --allow-http
 
-Allow insecure HTTP URLs for manifests, action scripts, and resources. By default, only HTTPS is allowed. Note: this flag applies to manifest loading, action code fetching, and resource reads — `ctx.fetch` inside action scripts always requires HTTPS regardless of this flag.
+Allow insecure HTTP URLs for manifests, action scripts, and resources. By default, only HTTPS is allowed for HTTP(S) URLs. Note: this flag applies to manifest loading, action code fetching, and resource reads — `ctx.fetch` inside action scripts always requires HTTPS regardless of this flag.
+
+Local file paths (for `action` and `resource.uri`) work regardless of this flag -- they are read directly from disk and are not subject to HTTP(S) restrictions.
 
 ```bash
 # For local development with HTTP servers

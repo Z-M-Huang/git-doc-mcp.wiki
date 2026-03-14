@@ -96,6 +96,19 @@ https://raw.githubusercontent.com/{owner}/{repo}/{branch}/actions/hello.v1.js
 
 Update the `action` field in your manifest to match.
 
+## Local Development Alternative
+
+Instead of hosting your action script remotely, you can point `action` at a local file path during development:
+
+```yaml
+    action: ./hello.v1.js
+    actionHash: "sha256:abc123def456..."
+```
+
+Relative paths are resolved against the manifest file's directory. The `actionHash` is still required. Local actions are re-read from disk on each tool call, so you can edit the script and see changes immediately without restarting the server.
+
+> **Note**: Local file paths only work when the manifest itself is a local file. Remote manifests with local action paths are rejected.
+
 ## Step 6: Run the Server
 
 ```bash

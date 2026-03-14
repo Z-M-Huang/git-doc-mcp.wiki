@@ -114,6 +114,8 @@ tools:
           description: Whether to include metadata
       required: [id]
     action: https://raw.githubusercontent.com/you/repo/main/actions/fetch-data.v1.js
+    # Or use a local file path (relative to manifest directory):
+    # action: ./actions/fetch-data.v1.js
     actionHash: "sha256:a1b2c3d4e5f6..."
     annotations:
       readOnlyHint: true
@@ -128,15 +130,17 @@ tools:
 | `title` | string | No | Human-readable display name |
 | `description` | string | Yes | What the tool does (shown to AI) |
 | `inputSchema` | object | Yes | JSON Schema for tool inputs |
-| `action` | string (URL) | Yes | URL to the action script |
+| `action` | string (URL or path) | Yes | URL or local file path to the action script |
 | `actionHash` | string | Yes | `sha256:` + 64 hex chars |
 | `annotations` | object | No | Hints for MCP clients |
+
+The `action` field accepts either an HTTP(S) URL or a local file path (absolute or relative). Relative paths are resolved against the manifest file's directory. Local file paths are only allowed when the manifest itself is loaded from a local file; remote manifests with local action paths are rejected. Local actions are re-read from disk on each invocation, so edits take effect without restarting the server.
 
 See [Defining Tools](Defining-Tools) for input schema patterns and annotations.
 
 ## Resources
 
-Static resources exposed to MCP clients. Content is fetched from the URI on demand.
+Static resources exposed to MCP clients. Content is fetched from the URI or read from a local file path on demand.
 
 ```yaml
 resources:
@@ -154,14 +158,22 @@ resources:
     uri: https://raw.githubusercontent.com/you/repo/main/CHANGELOG.md
     description: Release changelog
     mimeType: text/markdown
+
+  # Local file path (relative to manifest directory):
+  - name: local-readme
+    uri: ./README.md
+    description: Local project README
+    mimeType: text/markdown
 ```
 
 | Field | Type | Required | Description |
 |-------|------|----------|-------------|
 | `name` | string | Yes | Resource identifier |
-| `uri` | string (URL) | Yes | URL to fetch resource content |
+| `uri` | string (URL or path) | Yes | URL or local file path to the resource content |
 | `description` | string | No | Human-readable description |
 | `mimeType` | string | No | MIME type (e.g., `text/markdown`, `application/json`) |
+
+Like `action`, the `uri` field accepts HTTP(S) URLs or local file paths. Relative paths resolve against the manifest file's directory. Remote manifests with local resource paths are rejected.
 
 See [Resources & Prompts](Defining-Resources-and-Prompts) for more details.
 

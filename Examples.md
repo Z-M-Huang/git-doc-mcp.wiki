@@ -2,6 +2,91 @@
 
 Complete, working examples for common use cases. Each example includes a full manifest and action scripts.
 
+## Example: Local Development Setup
+
+A minimal manifest using local file paths for rapid iteration during development. Demonstrates: local action paths, local resource URIs, path resolution relative to the manifest directory.
+
+### Project Structure
+
+```
+my-project/
+├── .mcp/
+│   ├── manifest.yml
+│   └── actions/
+│       └── hello.v1.js
+├── README.md
+└── docs/
+    └── guide.md
+```
+
+### Manifest
+
+```yaml
+schemaVersion: "1.0"
+name: my-local-dev
+version: 0.1.0
+description: Local development MCP server
+
+tools:
+  - name: hello
+    title: Say Hello
+    description: Returns a greeting for the given name
+    inputSchema:
+      type: object
+      properties:
+        name:
+          type: string
+          description: Name to greet
+      required: [name]
+    action: ./actions/hello.v1.js
+    actionHash: "sha256:..."
+    annotations:
+      readOnlyHint: true
+
+resources:
+  - name: readme
+    uri: ../README.md
+    description: Project README
+    mimeType: text/markdown
+
+  - name: guide
+    uri: ../docs/guide.md
+    description: Development guide
+    mimeType: text/markdown
+```
+
+### Action: actions/hello.v1.js
+
+```javascript
+export default async function hello(input, ctx) {
+  const { name } = input;
+  ctx.log('info', `Greeting ${name}`);
+
+  return {
+    content: [{
+      type: 'text',
+      text: `Hello, ${name}! Welcome to git-doc-mcp.`,
+    }],
+  };
+}
+```
+
+### Running
+
+```bash
+# All paths resolve relative to the manifest directory (.mcp/)
+git-doc-mcp --manifest ./my-project/.mcp/manifest.yml
+```
+
+Key points:
+- `action: ./actions/hello.v1.js` resolves to `.mcp/actions/hello.v1.js`
+- `uri: ../README.md` resolves to `my-project/README.md` (relative to the manifest in `.mcp/`)
+- `actionHash` is still required for all actions, including local ones
+- Local actions are re-read from disk on each call -- edits take effect without restarting the server
+- `ctx.fetch()` inside the action is still HTTP(S)-only; it cannot read local files
+
+---
+
 ## Example: GitHub Repo Tools
 
 An MCP server that provides tools for exploring a GitHub repository. Demonstrates: multiple tools, optional authentication, JSON API parsing.

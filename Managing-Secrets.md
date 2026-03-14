@@ -171,6 +171,7 @@ export default async function callApi(input, ctx) {
 - Returns `undefined` if the secret wasn't provided, even if it's in the manifest
 - Returns `undefined` if the URL doesn't match the secret's scope, even if the secret was provided
 - All secret access attempts are audit-logged (including denials)
+- Secret scopes are URL patterns for `ctx.getSecret(name, url)` calls -- they are not affected by whether the action itself was loaded from a local file path or a remote URL. The scope validation always applies to the `url` argument passed to `getSecret`.
 
 ### Pattern: Optional Authentication
 

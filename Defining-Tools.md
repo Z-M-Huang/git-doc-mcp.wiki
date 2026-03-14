@@ -18,7 +18,9 @@ tools:
           type: string
           description: What this parameter is for
       required: [param1]
-    action: https://example.com/actions/my-tool.v1.js    # Required. URL
+    action: https://example.com/actions/my-tool.v1.js    # Required. URL or local file path
+    # Or for local development:
+    # action: ./actions/my-tool.v1.js
     actionHash: "sha256:64_hex_chars_here"                # Required
     annotations:                # Optional. Hints for MCP clients
       readOnlyHint: true

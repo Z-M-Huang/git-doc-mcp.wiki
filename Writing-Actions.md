@@ -37,6 +37,8 @@ Makes HTTP requests with built-in security:
 - Cross-origin redirects strip sensitive headers
 - All requests audit-logged
 
+> **Note**: `ctx.fetch()` only supports HTTP(S) URLs, even when the action script itself was loaded from a local file path. It cannot read local files. Use local file paths only for `action` and `resource.uri` fields in the manifest.
+
 ```javascript
 export default async function fetchData(input, ctx) {
   const url = `https://api.example.com/data/${input.id}`;

@@ -59,7 +59,9 @@ git-doc-mcp executes untrusted code from remote URLs. Its security model uses de
 
 ## SSRF Protection
 
-All URLs are validated before any network request, whether from the manifest (action URLs, resource URIs) or from action scripts (`ctx.fetch`).
+All HTTP(S) URLs are validated before any network request, whether from the manifest (action URLs, resource URIs) or from action scripts (`ctx.fetch`).
+
+Local file paths for `action` and `resource.uri` fields bypass SSRF validation -- they are read directly from disk, not over the network. Local file paths are only allowed when the manifest itself is loaded from a local file; remote manifests with local paths are rejected.
 
 ### What's Blocked
 
@@ -182,7 +184,7 @@ Logs are automatically rotated to prevent disk exhaustion.
 
 ## Security Checklist for Manifest Authors
 
-- [ ] Use HTTPS for all action URLs and resource URIs
+- [ ] Use HTTPS for all remote action URLs and resource URIs (local file paths are acceptable for development)
 - [ ] Compute accurate SHA256 hashes for all action scripts
 - [ ] Scope secrets to the minimum required URL patterns
 - [ ] Mark secrets as `required: false` unless the tool truly can't function without them

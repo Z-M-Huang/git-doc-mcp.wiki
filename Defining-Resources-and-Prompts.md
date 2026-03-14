@@ -4,7 +4,7 @@ Resources provide static content that MCP clients can read. Prompts provide reus
 
 ## Resources
 
-Resources expose content at a URI. When an MCP client reads a resource, git-doc-mcp fetches the content from the URI and returns it.
+Resources expose content at a URI. When an MCP client reads a resource, git-doc-mcp fetches the content from the URI (or reads it from a local file path) and returns it.
 
 ### Basic Resource
 
@@ -21,7 +21,7 @@ resources:
 | Field | Type | Required | Description |
 |-------|------|----------|-------------|
 | `name` | string | Yes | Resource identifier |
-| `uri` | string (URL) | Yes | URL to fetch content from |
+| `uri` | string (URL or path) | Yes | URL or local file path to the content |
 | `description` | string | No | Human-readable description |
 | `mimeType` | string | No | MIME type of the content |
 
@@ -62,14 +62,27 @@ resources:
     uri: https://raw.githubusercontent.com/owner/repo/main/CHANGELOG.md
     description: Version history and release notes
     mimeType: text/markdown
+
+  # Local file (relative to manifest directory)
+  - name: local-config
+    uri: ./config/defaults.json
+    description: Default configuration
+    mimeType: application/json
 ```
 
 ### Resource URI Requirements
 
+For HTTP(S) URIs:
 - Must be a valid URL
 - HTTPS required by default (use `--allow-http` to override)
 - Subject to SSRF validation (private IPs blocked)
 - Redirects are followed and validated
+
+For local file paths:
+- Absolute or relative paths are accepted
+- Relative paths resolve against the manifest file's directory
+- Only allowed when the manifest is loaded from a local file (remote manifests with local paths are rejected)
+- SSRF validation does not apply (the file is read directly from disk)
 
 ## Prompts
 

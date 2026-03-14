@@ -228,6 +228,49 @@ action: https://raw.githubusercontent.com/owner/repo/abc123def456/actions/tool.v
 action: https://raw.githubusercontent.com/owner/repo/v1.0.0/actions/tool.v1.js
 ```
 
+## Local Development
+
+### Use Local Paths for Fast Iteration
+
+During development, point `action` and `resource.uri` at local files instead of remote URLs:
+
+```yaml
+tools:
+  - name: my-tool
+    action: ./actions/my-tool.v1.js
+    actionHash: "sha256:..."
+    # ...
+
+resources:
+  - name: readme
+    uri: ./README.md
+    # ...
+```
+
+### Hash Requirement
+
+`actionHash` is always required, even for local actions. Recompute it whenever the script changes:
+
+```bash
+shasum -a 256 actions/my-tool.v1.js
+```
+
+### No Caching for Local Actions
+
+Local actions are re-read from disk on every tool call. This means edits take effect immediately without restarting the server -- ideal for development workflows.
+
+### Path Resolution
+
+Relative paths resolve against the manifest file's directory. If your manifest is at `project/.mcp/manifest.yml` and your action is `./actions/tool.v1.js`, the resolved path is `project/.mcp/actions/tool.v1.js`.
+
+### Remote Manifests Cannot Use Local Paths
+
+Local file paths are only valid when the manifest itself is loaded from a local file. A remote manifest (loaded via URL) with local action paths or resource URIs will be rejected.
+
+### ctx.fetch Stays HTTP(S)-Only
+
+Even when an action is loaded from a local file, `ctx.fetch()` inside the action can only make HTTP(S) requests. It cannot read local files.
+
 ## Testing
 
 ### Test Locally First
