@@ -22,6 +22,31 @@ instructions: |
   These tools help with Acme stuff.
 ```
 
+For best results, use imperative language with explicit rules and a decision tree:
+
+```yaml
+# BEST: Imperative rules with decision tree
+instructions: |
+  You are an assistant for the Acme API.
+  You MUST use these tools to answer questions — do NOT guess.
+
+  MANDATORY RULES:
+  - ALWAYS call search-items BEFORE answering questions about items.
+  - NEVER answer from memory — the API is the source of truth.
+
+  DECISION TREE:
+  User asks "what items exist?" → call list-items
+  User asks a specific question → call search-items with keywords
+  User wants to create something → call get-item-template first
+  If unsure → call search-items (safest default)
+```
+
+Key principles for effective instructions:
+- Use ALWAYS / NEVER / MUST — these signal behavioral rules, not suggestions
+- Include a decision tree mapping user intents to specific tools
+- Designate a default fallback tool ("if unsure → call X")
+- Spell out multi-step sequences ("FIRST call X, THEN call Y")
+
 ### Write Descriptive Tool Descriptions
 
 Descriptions are the primary way AI decides when to use your tool:
@@ -37,6 +62,26 @@ description: |
 # BAD: Implementation detail, not purpose
 description: Makes a GET to /api/v2/search
 ```
+
+The most impactful improvement is adding explicit trigger conditions to descriptions:
+
+```yaml
+# BEST: Includes trigger conditions and anti-patterns
+description: |
+  Search for code patterns across all files in a GitHub repository.
+  Returns matching file paths with line numbers and code snippets.
+
+  USE THIS WHEN:
+  - The user asks to find functions, imports, or usage patterns
+  - The user says "search for", "find", or "where is"
+
+  DO NOT USE WHEN:
+  - You already know the file path (use get-file instead)
+
+  Example: "Find all uses of fetchData" / "Where is the auth middleware?"
+```
+
+See [Defining Tools — Writing Descriptions That LLMs Act On](Defining-Tools#writing-descriptions-that-llms-act-on) for the full pattern.
 
 ### Version Everything
 

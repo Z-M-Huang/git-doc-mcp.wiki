@@ -290,6 +290,65 @@ description: Makes a GET request to /api/v2/search endpoint with query parameter
 description: Returns JSON data
 ```
 
+### Writing Descriptions That LLMs Act On
+
+The examples above are a good start, but there's a critical pattern that dramatically increases how often AI assistants call your tools: **explicit trigger conditions**.
+
+LLMs decide whether to call a tool by matching the user's intent against the tool description. A description that says "searches code" is informative. A description that says "USE THIS WHEN the user asks to find specific code" is actionable.
+
+**The trigger pattern:**
+
+```yaml
+description: |
+  Search for code patterns across all files in a GitHub repository.
+  Returns matching file paths with line numbers and code snippets.
+  Supports regex patterns and language filters.
+
+  USE THIS WHEN:
+  - The user asks to find specific functions, imports, or usage patterns
+  - The user says "search for", "find", "where is", or "grep"
+  - The user wants to understand how a feature is implemented
+  - You need to locate code before making changes
+
+  DO NOT USE WHEN:
+  - You already know the exact file path (use get-file instead)
+  - The user wants to browse directory structure (use list-files instead)
+
+  Example: "Find all uses of fetchData" / "Where is the auth middleware?" / "Search for TODO comments"
+```
+
+**What each section does:**
+
+| Section | Purpose |
+|---------|---------|
+| First paragraph | What the tool does and what it returns |
+| `USE THIS WHEN:` | Explicit conditions that should trigger tool invocation |
+| `DO NOT USE WHEN:` | Prevents misuse and points to the right alternative |
+| `Example:` | Concrete user queries the LLM can pattern-match against |
+
+**Before/after comparison:**
+
+```yaml
+# BEFORE: LLM must infer when to use this
+description: Gets data from the API. Returns JSON.
+
+# AFTER: LLM knows exactly when and when not to use this
+description: |
+  Fetch user profile data from the Acme API.
+  Returns the user's name, email, role, and last login as JSON.
+
+  USE THIS WHEN:
+  - The user asks about a specific person ("who is john?", "show me user 42")
+  - The user needs account details, permissions, or login history
+  - You need to verify a user exists before performing other operations
+
+  DO NOT USE WHEN:
+  - The user wants to search across all users (use search-users instead)
+  - The user wants to modify a profile (use update-user instead)
+
+  Example: "Get the profile for user alice" / "What role does user 12 have?"
+```
+
 ## Multiple Tools Example
 
 A manifest with multiple tools covering different use cases:
