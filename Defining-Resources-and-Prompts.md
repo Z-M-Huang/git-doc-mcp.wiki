@@ -149,7 +149,7 @@ messages:
       text: "Explain {{topic}} at a {{depth}} level of detail."
 ```
 
-**Resource content** — references an external resource by URI:
+**Resource content** — embeds content from an external resource URI:
 
 ```yaml
 messages:
@@ -161,7 +161,9 @@ messages:
         mimeType: text/plain
 ```
 
-> **Note**: Resource content in prompts provides the URI to the MCP client. The server substitutes `{{arg}}` placeholders in the URI but does **not** fetch the resource content at prompt resolution time. The MCP client is responsible for dereferencing the URI. Only plain `{{arg}}` substitution is supported (no Mustache section syntax like `{{#arg}}...{{/arg}}`).
+> **Note**: When a prompt resource omits `resource.text`, git-doc-mcp substitutes `{{arg}}` placeholders in the URI, reads the resource content, and embeds it in `resource.text` when the prompt is requested. If `resource.text` is provided explicitly, git-doc-mcp preserves it and only substitutes placeholders. Only plain `{{arg}}` substitution is supported (no Mustache section syntax like `{{#arg}}...{{/arg}}`).
+
+This is different from standalone MCP resources: standalone resources are discovered and read by the client, while embedded prompt resources are resolved by git-doc-mcp during `prompts/get`.
 
 ### Argument Substitution
 

@@ -249,6 +249,7 @@ messages:
 ```
 
 Arguments are substituted using `{{arg_name}}` syntax in both text and resource URIs.
+When `resource.text` is omitted, git-doc-mcp fetches the resolved URI and embeds the content in the prompt response. If `resource.text` is provided, it is preserved with argument substitution and the URI is not fetched.
 
 See [Resources & Prompts](Defining-Resources-and-Prompts) for advanced patterns.
 
